@@ -266,6 +266,19 @@ struct HotKeyTests {
         #expect(!HotKeyBinding.modifier(.leftCommand).conflicts(with: .modifier(.rightCommand)))
     }
 
+    @Test(arguments: ModifierKey.allCases)
+    func doubleBindingIsSideAgnostic(_ key: ModifierKey) {
+        let expected: HotKeyBinding = key.modifier.map(HotKeyBinding.doubleTap) ?? .doubleGlobe
+        #expect(key.doubleBinding == expected)
+    }
+
+    @Test func legacySidedDoubleModifiersSpellAndConflictSideAgnostically() {
+        #expect(Self.plain.text(for: .doubleModifier(.leftCommand)) == "double-tap cmd")
+        #expect(Self.plain.binding(from: "double-tap left cmd") == .doubleTap(.command))
+        #expect(Self.plain.binding(from: "double-tap right option") == .doubleTap(.option))
+        #expect(HotKeyBinding.doubleModifier(.leftCommand).conflicts(with: .doubleModifier(.rightCommand)))
+    }
+
     @Test func genericAndSidedDoubleTapsOverlap() {
         #expect(HotKeyBinding.doubleTap(.command).conflicts(with: .doubleModifier(.leftCommand)))
     }

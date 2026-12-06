@@ -171,7 +171,7 @@ panel, the shortcut-recorder callout and the Notes switcher, and `menuRow` is de
 
 ### Size (`Theme.Size`)
 
-`panelWidth 750` · `panelHeight 475` · `headerHeight 36` · `headerPadding 10` · `compactHeight 56` · `bottomBarHeight 52` · `textAreaUnit 44` · `barButtonHeight 28` ·
+`panelWidth 500` · `panelHeight 475` · `headerHeight 36` · `headerPadding 10` · `compactHeight 56` · `bottomBarHeight 52` · `textAreaUnit 44` · `barButtonHeight 28` ·
 `rowIcon 24` · `resultRowIcon 26` · `keyCap 18` · `recorderKeyCap 16` · `menuButton 36` ·
 `clipboardListWidth 290` ·
 `menuWidth 276` · `clipboardFilterMenuWidth 200` · `fileSearchFilterMenuWidth 200` ·

@@ -29,7 +29,7 @@ struct HotKeySpelling: Sendable {
         case .combo(let shortcut): text(for: shortcut)
         case .doubleTap(let modifier): "double-tap " + Self.name(of: modifier)
         case .modifier(let key): Self.name(of: key)
-        case .doubleModifier(let key): "double-tap " + Self.name(of: key)
+        case .doubleModifier(let key): text(for: key.doubleBinding)
         case .globe: "globe"
         case .doubleGlobe: "double-tap globe"
         }

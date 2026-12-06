@@ -358,7 +358,64 @@ struct HotKeyDispatchTests {
         #expect(manager.recordingAction == nil)
     }
 
+    // MARK: Modifier double-taps
+
+    @Test(arguments: [
+        (DoubleTapModifier.control, ModifierKey.leftControl, ModifierKey.rightControl, CGEventFlags.maskControl),
+        (.option, .leftOption, .rightOption, .maskAlternate),
+        (.shift, .leftShift, .rightShift, .maskShift),
+        (.command, .leftCommand, .rightCommand, .maskCommand)
+    ] as [(DoubleTapModifier, ModifierKey, ModifierKey, CGEventFlags)])
+    func doubleTapModifierTriggersOnceFromEitherSide(
+        _ modifier: DoubleTapModifier, _ left: ModifierKey, _ right: ModifierKey, _ generic: CGEventFlags
+    ) throws {
+        let monitor = try Self.modifierTapMonitor()
+        var triggered: [HotKeyBinding] = []
+        monitor.onTrigger = { triggered.append($0) }
+        monitor.update(bound: [.doubleTap(modifier)])
+
+        Self.doubleTap(monitor, flags: generic.rawValue | left.deviceMask, startingAt: 1)
+        Self.doubleTap(monitor, flags: generic.rawValue | right.deviceMask, startingAt: 2)
+        #expect(triggered == [.doubleTap(modifier), .doubleTap(modifier)])
+    }
+
+    @Test func legacySidedDoubleModifierTriggersOnceFromEitherSide() throws {
+        let monitor = try Self.modifierTapMonitor()
+        var triggered: [HotKeyBinding] = []
+        monitor.onTrigger = { triggered.append($0) }
+        monitor.update(bound: [.doubleModifier(.leftCommand)])
+
+        Self.doubleTap(monitor, flags: CGEventFlags.maskCommand.rawValue | ModifierKey.leftCommand.deviceMask, startingAt: 1)
+        Self.doubleTap(monitor, flags: CGEventFlags.maskCommand.rawValue | ModifierKey.rightCommand.deviceMask, startingAt: 2)
+        #expect(triggered == [.doubleModifier(.leftCommand), .doubleModifier(.leftCommand)])
+    }
+
+    @Test func doubleGlobeTriggersOnce() throws {
+        let monitor = try Self.modifierTapMonitor()
+        var triggered: [HotKeyBinding] = []
+        monitor.onTrigger = { triggered.append($0) }
+        monitor.update(bound: [.doubleGlobe])
+
+        Self.doubleTap(monitor, flags: CGEventFlags.maskSecondaryFn.rawValue, keyCode: kVK_Function, startingAt: 1)
+        #expect(triggered == [.doubleGlobe])
+    }
+
     // MARK: Building blocks
+
+    static func modifierTapMonitor() throws -> ModifierTapMonitor {
+        var context = CFMachPortContext()
+        let port = try #require(CFMachPortCreate(nil, { _, _, _, _ in }, &context, nil))
+        return ModifierTapMonitor(installer: .init(create: { _, _, _ in port }, enable: { _, _ in }))
+    }
+
+    static func doubleTap(
+        _ monitor: ModifierTapMonitor, flags: UInt64, keyCode: Int = 0, startingAt start: TimeInterval
+    ) {
+        monitor.process(isFlagsChanged: true, flagsRaw: flags, keyCode: keyCode, at: start)
+        monitor.process(isFlagsChanged: true, flagsRaw: 0, keyCode: keyCode, at: start + 0.05)
+        monitor.process(isFlagsChanged: true, flagsRaw: flags, keyCode: keyCode, at: start + 0.15)
+        monitor.process(isFlagsChanged: true, flagsRaw: 0, keyCode: keyCode, at: start + 0.20)
+    }
 
     static func manager(on defaults: UserDefaults) -> (HotKeyManager, FakeHotKeyCenter) {
         let center = FakeHotKeyCenter()

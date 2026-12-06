@@ -139,14 +139,15 @@ palette.
 
 ## Modifier-only shortcuts
 
-Every recorder accepts a single or double press of a lone modifier, including Globe/fn. Command,
-Control, Option and Shift remember the Left or Right identity reported by macOS after remapping.
-Single bindings display a small L/R inside the recorder's glyph cap; double bindings display only
-the two modifier glyphs while retaining their side for matching and conflicts. Ordinary key
+Every recorder accepts a single or double press of a lone modifier, including Globe/fn. Single
+presses of Command, Control, Option and Shift remember the Left or Right identity reported by macOS
+after remapping and display a small L/R inside the recorder's glyph cap. Double presses of those
+four modifiers record a side-agnostic `.doubleTap` binding and display only the two modifier glyphs,
+so either side triggers the action; existing persisted `.doubleModifier` bindings also match either
+side and conflict with overlapping double taps. Ordinary key
 combinations remain side-agnostic. `ModifierKeyDetector` uses injected timestamps and device
 flags, so holding both sides or unwinding a chord cannot create a new lone press. Holding a modifier
-while recording saves its single binding when released. Existing generic double-tap bindings keep
-their meaning; conflicts with overlapping sided double taps are refused rather than overwritten.
+while recording saves its single binding when released.
 
 The recorder waits briefly after the
 first release so another press can select the double binding; otherwise it saves the single one.

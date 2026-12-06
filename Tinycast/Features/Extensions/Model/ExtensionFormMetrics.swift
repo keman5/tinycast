@@ -10,7 +10,7 @@ struct ExtensionFormMetrics {
 
     /// One control's width and height, in the proportions an extension's form is authored against.
     var controlWidth: CGFloat {
-        let panelWidth = scaled(750)
+        let panelWidth = scaled(500)
         let labelWidth = (panelWidth * 0.16).rounded()
         return panelWidth - labelWidth * 2 - scaled(28) * 4 - scaled(20) * 2
     }

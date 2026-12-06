@@ -54,7 +54,11 @@ enum HotKeyBinding: Hashable, Sendable, Codable {
 
     private var modifierKeys: Set<ModifierKey> {
         switch self {
-        case .modifier(let key), .doubleModifier(let key): [key]
+        case .modifier(let key): [key]
+        case .doubleModifier(let key):
+            key.modifier.map { modifier in
+                Set(ModifierKey.allCases.filter { $0.modifier == modifier })
+            } ?? [key]
         case .globe, .doubleGlobe: [.globe]
         case .doubleTap(let modifier): Set(ModifierKey.allCases.filter { $0.modifier == modifier })
         case .combo: []
@@ -66,7 +70,9 @@ enum HotKeyBinding: Hashable, Sendable, Codable {
         guard !modifierKeys.isDisjoint(with: other.modifierKeys) else { return false }
         if holdsModifier { return true }
         switch (self, other) {
-        case (.doubleTap, .doubleModifier), (.doubleModifier, .doubleTap): return true
+        case (.doubleTap, .doubleModifier), (.doubleModifier, .doubleTap),
+            (.doubleModifier, .doubleModifier):
+            return true
         case (.globe, .modifier), (.modifier, .globe): return true
         case (.doubleGlobe, .doubleModifier), (.doubleModifier, .doubleGlobe): return true
         default: return false

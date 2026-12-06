@@ -113,10 +113,11 @@ final class ModifierTapMonitor: HealthCheckable {
 
     // MARK: - Detection
 
-    fileprivate func process(isFlagsChanged: Bool, flagsRaw: UInt64, keyCode: Int) {
+    func process(
+        isFlagsChanged: Bool, flagsRaw: UInt64, keyCode: Int,
+        at now: TimeInterval = ProcessInfo.processInfo.systemUptime
+    ) {
         guard !isPaused else { return }
-        // `systemUptime` is monotonic, so a wall-clock adjustment can't turn a tap into a hold.
-        let now = ProcessInfo.processInfo.systemUptime
         let input: DoubleTapDetector.Input
         if isFlagsChanged {
             let flags = CGEventFlags(rawValue: flagsRaw)
@@ -141,10 +142,18 @@ final class ModifierTapMonitor: HealthCheckable {
             input = .otherInput
         }
         guard let modifier = doubleTapDetector.handle(input, at: now),
-            bound.contains(.doubleTap(modifier))
+            let triggered = boundDoubleTap(for: modifier)
         else { return }
         cancelPendingSingle()
-        onTrigger?(.doubleTap(modifier))
+        onTrigger?(triggered)
+    }
+
+    private func boundDoubleTap(for modifier: DoubleTapModifier) -> HotKeyBinding? {
+        if bound.contains(.doubleTap(modifier)) { return .doubleTap(modifier) }
+        return bound.first {
+            if case .doubleModifier(let key) = $0 { return key.modifier == modifier }
+            return false
+        }
     }
 
     private func handleModifier(_ event: ModifierKeyDetector.Event) {
@@ -172,14 +181,15 @@ final class ModifierTapMonitor: HealthCheckable {
                 return
             }
             guard !held else { cancelPendingSingle(); return }
-            if doubleTap, bound.contains(key.doubleBinding) {
+            if doubleTap, key == .globe, bound.contains(.doubleGlobe) {
                 cancelPendingSingle()
-                onTrigger?(key.doubleBinding)
+                onTrigger?(.doubleGlobe)
             } else if bound.contains(key.singleBinding) {
                 cancelPendingSingle()
                 let hasDoubleTap =
-                    bound.contains(key.doubleBinding)
-                    || key.modifier.map { bound.contains(.doubleTap($0)) } == true
+                    key == .globe
+                    ? bound.contains(.doubleGlobe)
+                    : key.modifier.map { boundDoubleTap(for: $0) != nil } == true
                 guard hasDoubleTap else {
                     modifierDetector.cancel()
                     onTrigger?(key.singleBinding)
