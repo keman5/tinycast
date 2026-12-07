@@ -86,6 +86,12 @@ struct FuzzTests {
         #expect(settings.keywords.map(\.string) == ["preferences"])
     }
 
+    @Test(arguments: ["迅雷", "xunlei", "xl", "thunder"])
+    func chineseAndEnglishAppNamesMatchBothScriptAndPinyin(_ query: String) {
+        let thunder = Entry("迅雷", alternates: ["Thunder"])
+        #expect(ranked(query, [thunder]) == ["迅雷"])
+    }
+
     @Test func aDistinctSubtitleIsSearchableInBothOrders() throws {
         let command = Entry("Search", subtitle: "Brew").profile
         let source = try #require(command.subtitle)

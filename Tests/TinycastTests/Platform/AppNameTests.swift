@@ -230,6 +230,22 @@ struct AppNameTests {
         #expect(names(of: url, preferred: ["en-US", "ru-RU"]) == expected)
     }
 
+    @Test(arguments: [
+        (["zh-Hans-CN"], "zh_CN", ["迅雷", "Thunder"]),
+        (["en-US"], "zh_CN", ["Thunder", "迅雷"])
+    ])
+    func unlocalizedRootStringsSupplyNamesAlongsideFilename(
+        _ preferred: [String], _ region: String, _ expected: [String]
+    ) throws {
+        let scratch = try ScratchDirectory("root-strings")
+        let url = scratch.url.appending(path: "Thunder.app")
+        let resources = url.appending(path: "Contents/Resources")
+        try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+        try Data("\"CFBundleDisplayName\" = \"迅雷\";\n".utf8)
+            .write(to: resources.appending(path: "InfoPlist.strings"))
+        #expect(names(of: url, preferred: preferred, region: region) == expected)
+    }
+
     private var calculatorTable: [String: [String: String]] {
         ["no": ["CFBundleDisplayName": "Kalkulator"], "de": ["CFBundleDisplayName": "Rechner"]]
     }

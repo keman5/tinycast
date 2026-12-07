@@ -50,6 +50,10 @@ enum BundleLocalization {
     ) -> [String] {
         let resources = bundleURL.appendingPathComponent("Contents/Resources", isDirectory: true)
         let table = plist(at: resources.appendingPathComponent("InfoPlist.loctable"))
+        let rootName = plist(at: resources.appendingPathComponent("InfoPlist.strings"))
+            .flatMap(AppDisplayName.inInfo)
+        let baseLprojName = plist(at: resources.appendingPathComponent("Base.lproj/InfoPlist.strings"))
+            .flatMap(AppDisplayName.inInfo)
         let development = developmentRegion.flatMap { languageCode(of: $0) }
         let developmentAlias = development.flatMap { resourceAlias(for: $0) }
         let developmentFallback = languages.last { code in
@@ -66,6 +70,11 @@ enum BundleLocalization {
             result.append(name)
         }
 
+        func appendUnlocalizedNames() {
+            rootName.map(append)
+            baseLprojName.map(append)
+        }
+
         for code in languages {
             let strings = plist(
                 at: resources.appendingPathComponent("\(code).lproj/InfoPlist.strings"))
@@ -76,11 +85,15 @@ enum BundleLocalization {
                 code.caseInsensitiveCompare(development) == .orderedSame || code == developmentAlias
             {
                 if !translated.isEmpty { isBaseRenamed = true }
-                if code == developmentFallback && !isBaseRenamed { append(base) }
+                if code == developmentFallback && !isBaseRenamed {
+                    appendUnlocalizedNames()
+                    append(base)
+                }
             }
         }
         // A development region this Mac doesn't read still leaves the name searchable.
         if !isBaseRenamed { append(base) }
+        appendUnlocalizedNames()
         return result
     }
 
